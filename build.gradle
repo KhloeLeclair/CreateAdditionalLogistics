@@ -172,7 +172,7 @@ dependencies {
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
-// A missing property will result in a fatal error. Properties are expanded using ${} Groovy notation.
+// A missing property will result in an error. Properties are expanded using ${} Groovy notation.
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
             minecraft_version      : minecraft_version,
