@@ -110,7 +110,10 @@ public class RegexTokenizer {
             char c = peek();
             if (c == ')' || c == '|')
                 break;
+            int before = pos;
             sequence.add(parseTerm());
+            if (pos <= before)
+                throw error("Unexpected character '" + c + "'");
         }
 
         if (sequence.isEmpty())
@@ -161,7 +164,12 @@ public class RegexTokenizer {
             if (first.isEmpty())
                 throw error("Expected number in quantifier");
 
-            int min = Integer.parseInt(first);
+            int min;
+            try {
+                min = Integer.parseInt(first);
+            } catch (NumberFormatException ex) {
+                throw error("Quantifier number out of range");
+            }
             if (min < 0)
                 throw error("Quantifier number out of range");
             int max = min;
@@ -172,7 +180,11 @@ public class RegexTokenizer {
                 if (second.isEmpty())
                     max = QuantifierNode.INFINITE;
                 else {
-                    max = Integer.parseInt(second);
+                    try {
+                        max = Integer.parseInt(second);
+                    } catch (NumberFormatException ex) {
+                        throw error("Quantifier number out of range");
+                    }
                     if (max < 0)
                         throw error("Quantifier number out of range");
                 }
@@ -245,9 +257,9 @@ public class RegexTokenizer {
     }
 
     private Node parseLiteral() throws PatternSyntaxException {
-        String text = readMatching(ch -> "().|*+?[]{}^$\\".indexOf(ch) == -1);
+        String text = readMatching(ch -> "().|*+?[{^$\\".indexOf(ch) == -1);
         if (text.isEmpty())
-            return EmptyNode.INSTANCE;
+            throw error("Unexpected character '" + peek() + "'");
         return new LiteralNode(text);
     }
 
